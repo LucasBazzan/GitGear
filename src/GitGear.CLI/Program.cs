@@ -29,7 +29,7 @@ namespace GitGear.CLI {
                 return Task.CompletedTask;
             },
             ["status"] = () => ExecuteGitAsync("status"),
-            ["--git-version"] = async () => await ExecuteGitAsync("--version")
+            ["--git-version"] = () => ExecuteGitAsync("--version")
         };
 
         private static Task ShowHelpAsync() {
@@ -51,7 +51,7 @@ namespace GitGear.CLI {
                 Console.WriteLine($"Unknown Command: '{args[0]}'");            
         }
 
-        private static async Task ExecuteGitAsync(params string[] args) {
+        private static async Task ExecuteGitAsync(params string[] arguments) {
             var startInfo = new ProcessStartInfo {
                 FileName = "git",
                 RedirectStandardOutput = true,
@@ -60,26 +60,23 @@ namespace GitGear.CLI {
                 CreateNoWindow = true
             };
 
-            foreach (string a in args)
-                startInfo.ArgumentList.Add(a);
+            foreach (string argument in arguments)
+                startInfo.ArgumentList.Add(argument);
 
             using Process? process = Process.Start(startInfo);
 
             if (process is not null) {
                 Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
-                Task<string> errorTask  = process.StandardError.ReadToEndAsync();
+                Task<string> errorTask = process.StandardError.ReadToEndAsync();
 
                 await process.WaitForExitAsync();
 
                 string output = await outputTask;
-                string error = await errorTask;
+                string error  = await errorTask;
 
-                Console.WriteLine($"ExitCode: {process.ExitCode}");
-
-                if (process.ExitCode == 0)
-                    Console.WriteLine($"Sucesso: {output.Trim()}");
-                else
-                    Console.WriteLine($"Erro: {error.Trim()}");
+                Console.WriteLine($"ExitCode: {process.ExitCode}");    
+                Console.WriteLine(process.ExitCode == 0 
+                    ? $"Sucesso: {output.Trim()}" : $"Erro: {error.Trim()}");
             }
         }
     }
