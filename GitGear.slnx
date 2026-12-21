@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/GitGear.CLI/GitGear.CLI.csproj" />
+    <Project Path="src/GitGear.Core/GitGear.Core.csproj" />
   </Folder>
 </Solution>
