@@ -33,10 +33,5 @@ namespace GitGear.Core {
                 Error = error
             };
         }
-        
-        public static async Task RunGitCommandAsync(params string[] arguments) {
-            GitResult result = await GitExecutor.ExecuteAsync(arguments);
-            Console.WriteLine(result.Success ? result.Output : result.Error);
-        }
     }
 }
