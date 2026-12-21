@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GitGear.Core;
+using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
@@ -24,12 +25,14 @@ namespace GitGear.CLI {
 
         private static readonly Dictionary<string, Func<Task>> Commands = new() {
             ["--help"] = ShowHelpAsync,
+            
             ["--version"] = () => {
                 Console.WriteLine(Version);
                 return Task.CompletedTask;
             },
-            ["status"] = () => ExecuteGitAsync("status"),
-            ["--git-version"] = () => ExecuteGitAsync("--version")
+
+            ["status"] = () => RunGitCommandAsync("status"),
+            ["--git-version"] = () => RunGitCommandAsync("--version")
         };
 
         private static Task ShowHelpAsync() {
@@ -37,6 +40,11 @@ namespace GitGear.CLI {
                 Console.WriteLine(command);
 
             return Task.CompletedTask;
+        }
+
+        private static async Task RunGitCommandAsync(params string[] arguments) {
+            GitResult result = await GitExecutor.ExecuteAsync(arguments);
+            Console.WriteLine(result.Success ? result.Output : result.Error);
         }
 
         static async Task Main(string[] args) {
@@ -49,35 +57,6 @@ namespace GitGear.CLI {
                 await action();
             else
                 Console.WriteLine($"Unknown Command: '{args[0]}'");            
-        }
-
-        private static async Task ExecuteGitAsync(params string[] arguments) {
-            var startInfo = new ProcessStartInfo {
-                FileName = "git",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            foreach (string argument in arguments)
-                startInfo.ArgumentList.Add(argument);
-
-            using Process? process = Process.Start(startInfo);
-
-            if (process is not null) {
-                Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
-                Task<string> errorTask = process.StandardError.ReadToEndAsync();
-
-                await process.WaitForExitAsync();
-
-                string output = await outputTask;
-                string error  = await errorTask;
-
-                Console.WriteLine($"ExitCode: {process.ExitCode}");    
-                Console.WriteLine(process.ExitCode == 0 
-                    ? $"Sucesso: {output.Trim()}" : $"Erro: {error.Trim()}");
-            }
-        }
+        }        
     }
 }
